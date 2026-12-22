@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<title>EsaOrbit — Phase I ESA Report Builder, 100% Browser-Local</title>
+<meta name="description" content="Build a DRAFT Phase I ESA report in your browser: questionnaire, records review, REC table, photo appendix, vector PDF. No upload. Not affiliated with ASTM." />
+<link rel="canonical" href="https://esaorbit.runlocaltools.com/" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#070b12" />
+<meta property="og:site_name" content="EsaOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="EsaOrbit — Phase I ESA Report Builder, 100% Browser-Local" />
+<meta property="og:description" content="A DRAFT Phase I ESA report builder for environmental professionals: questionnaire, records review, site reconnaissance, REC/CREC/HREC table and photo appendix as a vector PDF. Deal data never leaves your tab." />
+<meta property="og:url" content="https://esaorbit.runlocaltools.com/" />
+<meta property="og:image" content="https://esaorbit.runlocaltools.com/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="EsaOrbit — browser-local Phase I ESA report builder" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="EsaOrbit — Phase I ESA Report Builder, 100% Browser-Local" />
+<meta name="twitter:description" content="Structured ASTM E1527-21-style Phase I ESA report builder with photo appendix and vector PDF — in your browser, no upload, no tracking." />
+<meta name="twitter:image" content="https://esaorbit.runlocaltools.com/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://esaorbit.runlocaltools.com/#website",
+      "name": "EsaOrbit",
+      "url": "https://esaorbit.runlocaltools.com/",
+      "description": "Free in-browser DRAFT Phase I ESA report builder — nothing is uploaded and nothing is tracked."
+    },
+    {
+      "@type": "WebApplication",
+      "name": "EsaOrbit — Phase I ESA Report Builder",
+      "url": "https://esaorbit.runlocaltools.com/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Modern browser with JavaScript (Chrome, Edge, Firefox, Safari)",
+      "offers": [
+        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
+        { "@type": "Offer", "name": "EsaOrbit Pro — Lifetime License (planned, not on sale yet)", "price": "29", "priceCurrency": "USD" }
+      ],
+      "featureList": [
+        "Project and site overview with client, parcel/APN and Environmental Professional details",
+        "User questionnaire with Yes / No / Unknown answers and comments",
+        "Historical records review checklist (topographic maps, aerial photographs, Sanborn maps, city directories, databases, title, permits)",
+        "Site reconnaissance checklist with observations",
+        "Interviews log",
+        "Findings and opinions table for REC, CREC, HREC and de minimis conditions",
+        "Conclusions, data gaps and recommendations",
+        "Non-scope considerations",
+        "Photo appendix: drag-and-drop local images, auto-resize, caption, date and direction, automatic placement in the PDF",
+        "Draft completeness checks and Letter-size vector PDF export with table of contents and page numbers (pdf-lib)",
+        "Local JSON save and restore with optional browser autosave",
+        "100% browser-local processing: no upload, no account, no tracking"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://esaorbit.runlocaltools.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is EsaOrbit environmental engineering advice or an ASTM compliance certification?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. EsaOrbit is a DRAFT Phase I ESA report builder: not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. The report must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10. EsaOrbit is not affiliated with ASTM International." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does EsaOrbit upload my site data, client information or photos?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs inside your browser tab: the page loads only its own files, there is no analytics or third-party script, and a Content-Security-Policy blocks connections to other hosts. Your data, photos and JSON backups stay on this device." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is EsaOrbit affiliated with or endorsed by ASTM International?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. ASTM® is a registered trademark of ASTM International. EsaOrbit is independent; its section layout and checklists are original wording organized around the ASTM E1527-21 framework and do not reproduce the standard. 40 CFR Part 312 (All Appropriate Inquiries) is a public federal regulation cited for reference." }
+        },
+        {
+          "@type": "Question",
+          "name": "What sections does the report include?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Executive summary, project and site overview, user questionnaire, historical records review, site reconnaissance, interviews, findings and opinions (REC / CREC / HREC / de minimis), conclusions and data gaps, non-scope considerations, EP certification and signatures, and Appendix A site photographs." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a REC, CREC, HREC or de minimis condition?",
+          "acceptedAnswer": { "@type": "Answer", "text": "They are findings categories used in Phase I ESA reporting. A recognized environmental condition (REC) is an indication of a hazardous substance or petroleum product release or likely release. A controlled recognized environmental condition (CREC) is a REC with a land-use restriction or engineered control. A historical recognized environmental condition (HREC) is a past release that has been addressed to regulatory standards. A de minimis condition is a minor condition that does not rise to a REC. Final classification is the Environmental Professional's judgment." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the PDF watermarked? Does it include a table of contents?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No watermark. The Letter-size vector PDF is built locally with pdf-lib and includes a cover page, a table of contents with page numbers, numbered sections, page footers and the full disclaimer on every page, plus the photo appendix with embedded images." }
+        },
+        {
+          "@type": "Question",
+          "name": "How are site photographs handled?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Drag and drop images or pick files from your device. Each photo is resized in the browser (max 1600 px wide, JPEG) and stored locally in IndexedDB. Add a caption, date and direction; the PDF appendix places up to two photos per page automatically." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a Pro plan?",
+          "acceptedAnswer": { "@type": "Answer", "text": "EsaOrbit Pro is planned as a $29 one-time license — not on sale yet. Planned extras: unlimited projects, custom company logo and cover, batch ZIP and DOCX export. The free tool includes the full structured builder, photo appendix, vector PDF without watermark and JSON backup." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="EsaOrbit home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="24" fill="none" stroke="#04130d" stroke-width="9"/><ellipse cx="50" cy="52" rx="40" ry="15" fill="none" stroke="#04130d" stroke-width="7" transform="rotate(-24 50 52)"/><circle cx="50" cy="52" r="7" fill="#04130d"/></svg>
+      </span>
+      Esa<em>Orbit</em>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#tool">Tool</a>
+      <a href="#how">How it works</a>
+      <a href="#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="#tool" class="nav-cta">Open the tool</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero container">
+    <div class="eyebrow"><span class="dot"></span> 100% browser-local · no upload · no external tracking</div>
+    <h1>Phase I ESA report building <span class="grad">without uploading the deal.</span></h1>
+    <p class="lead">Environmental Professionals assemble Phase I ESA reports from questionnaires, records-review logs, reconnaissance notes, interviews, findings and site photos. EsaOrbit builds that structured DRAFT report — with a REC / CREC / HREC table, a photo appendix and a Letter-size vector PDF — entirely in your browser, so confidential transaction material never leaves your machine.</p>
+    <div class="trust-row">
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> 0 server uploads</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> 0 external tracking</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Structured REC / CREC / HREC table</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Photo appendix · vector PDF · JSON backup</span>
+    </div>
+    <div class="disclaimer-bar" role="note">
+      <span class="ic" aria-hidden="true">⚠️</span>
+      <span><strong>DRAFT Phase I ESA report builder — not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. Must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10.</strong></span>
+    </div>
+    <p class="trademark-note">EsaOrbit is independent and not affiliated with, endorsed by, or sponsored by ASTM International. ASTM® is a registered trademark of ASTM International. Section headings and checklists are original wording organized around the ASTM E1527-21 framework and do not reproduce the standard. 40 CFR Part 312 (All Appropriate Inquiries) is a public federal regulation cited for reference.</p>
+  </section>
+
+  <section id="tool" class="container tool-shell" aria-label="Phase I ESA report builder">
+    <div class="tool-top">
+      <div class="progress-block">
+        <div class="progress-head"><span>Draft completeness</span><span id="progress-text">Checking…</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-bar"></div></div>
+      </div>
+      <div class="tool-actions">
+        <button type="button" class="btn-secondary btn-sm" id="load-sample">Load sample</button>
+        <button type="button" class="btn-secondary btn-sm" id="save-json">Save JSON</button>
+        <button type="button" class="btn-secondary btn-sm" id="load-json-btn">Load JSON</button>
+        <input type="file" id="load-json-file" accept="application/json,.json" hidden />
+        <button type="button" class="btn-secondary btn-sm" id="clear-all">Clear</button>
+        <label class="autosave-label"><input type="checkbox" id="autosave" checked /> Autosave in this browser</label>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Report sections">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="project" id="tab-project">1 · Project &amp; site</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="questionnaire" id="tab-questionnaire">2 · User questionnaire <span class="cnt" id="cnt-questionnaire"></span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="records" id="tab-records">3 · Records review <span class="cnt" id="cnt-records"></span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="recon" id="tab-recon">4 · Site reconnaissance <span class="cnt" id="cnt-recon"></span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="interviews" id="tab-interviews">5 · Interviews <span class="cnt" id="cnt-interviews"></span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="findings" id="tab-findings">6 · Findings &amp; opinions <span class="cnt" id="cnt-findings"></span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="conclusions" id="tab-conclusions">7 · Conclusions &amp; gaps</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="nonscope" id="tab-nonscope">8 · Non-scope <span class="cnt" id="cnt-nonscope"></span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="photos" id="tab-photos">9 · Photos <span class="cnt" id="cnt-photos"></span></button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="export" id="tab-export">10 · Review &amp; export</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="pro" id="tab-pro">11 · Pro</button>
+    </nav>
+
+    <!-- ============ PANEL 1: PROJECT & SITE ============ -->
+    <section class="tab-panel" id="panel-project" role="tabpanel" aria-labelledby="tab-project">
+      <div class="card">
+        <h2>Project &amp; site overview</h2>
+        <p class="card-sub">Report purpose, subject property, client and the Environmental Professional preparing the DRAFT. Every field is kept on this device only.</p>
+
+        <div class="form-subhead">Report</div>
+        <div class="form-grid three">
+          <div class="field">
+            <label for="report-date">Report date</label>
+            <input type="date" id="report-date" />
+          </div>
+          <div class="field">
+            <label for="purpose">Purpose of the report</label>
+            <select id="purpose">
+              <option value="">Select…</option>
+              <option value="acquisition">Property acquisition (pre-purchase)</option>
+              <option value="financing">Financing / lending</option>
+              <option value="development">Development / redevelopment</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="project-number">Project number</label>
+            <input type="text" id="project-number" placeholder="ESA-2026-014" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-subhead">Subject property</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="site-name">Site name</label>
+            <input type="text" id="site-name" placeholder="Former Riverside Auto Repair" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="address">Street address</label>
+            <input type="text" id="address" placeholder="1420 River Rd" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="city">City</label>
+            <input type="text" id="city" placeholder="Sacramento" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="state">State</label>
+            <input type="text" id="state" maxlength="2" placeholder="CA" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="zip">ZIP</label>
+            <input type="text" id="zip" placeholder="95814" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="county">County</label>
+            <input type="text" id="county" placeholder="Sacramento County" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="parcel">Parcel / APN</label>
+            <input type="text" id="parcel" placeholder="006-0210-012" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="acreage">Site area (acres)</label>
+            <input type="text" id="acreage" placeholder="0.85" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="lat">Latitude</label>
+            <input type="text" id="lat" placeholder="38.5816" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="lng">Longitude</label>
+            <input type="text" id="lng" placeholder="-121.4944" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="zoning">Zoning / land use</label>
+            <input type="text" id="zoning" placeholder="General Commercial (C-2)" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="current-use">Current use / occupants</label>
+            <input type="text" id="current-use" placeholder="Vacant — former auto repair shop" autocomplete="off" />
+          </div>
+          <div class="field field-wide">
+            <label for="site-description">Site description</label>
+            <textarea id="site-description" placeholder="Buildings, structures, improvements, access, surrounding land use…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-subhead">Client</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="client-name">Client name</label>
+            <input type="text" id="client-name" placeholder="Riverbend Development LLC" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="client-contact">Client contact (phone / email)</label>
+            <input type="text" id="client-contact" placeholder="(916) 555-0142 · contact@example.com" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-subhead">Environmental Professional (preparer)</div>
+        <div class="form-grid three">
+          <div class="field">
+            <label for="preparer-name">EP name</label>
+            <input type="text" id="preparer-name" placeholder="Alex Morgan" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="preparer-title">Title</label>
+            <input type="text" id="preparer-title" placeholder="Environmental Scientist" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="site-visit-date">Site visit date</label>
+            <input type="date" id="site-visit-date" />
+          </div>
+          <div class="field field-wide">
+            <label for="qualifications">EP qualifications (education, training, experience — 40 CFR 312.10)</label>
+            <textarea id="qualifications" placeholder="B.S. Environmental Science; 8 years of Phase I ESA experience in California and Nevada…"></textarea>
+          </div>
+          <div class="field">
+            <label for="firm">Firm</label>
+            <input type="text" id="firm" placeholder="Northline Environmental Consulting" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="firm-address">Firm address</label>
+            <input type="text" id="firm-address" placeholder="800 K St, Sacramento, CA 95814" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="contact">Phone / email</label>
+            <input type="text" id="contact" placeholder="(916) 555-0180 · ep@example.com" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="reviewer-name">Reviewer name (optional)</label>
+            <input type="text" id="reviewer-name" placeholder="Jordan Lee" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="reviewer-title">Reviewer title</label>
+            <input type="text" id="reviewer-title" placeholder="Senior Environmental Professional" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="certified-date">EP certification date</label>
+            <input type="date" id="certified-date" />
+          </div>
+        </div>
+        <div class="check-row" style="margin-top:12px">
+          <label class="check-opt"><input type="checkbox" id="ep-certify" /> I have reviewed this DRAFT and confirm the EP certification statement (40 CFR 312.21(d)) prior to signature.</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 2: USER QUESTIONNAIRE ============ -->
+    <section class="tab-panel" id="panel-questionnaire" role="tabpanel" aria-labelledby="tab-questionnaire" hidden>
+      <div class="card">
+        <h2>User questionnaire</h2>
+        <p class="card-sub">Questions for the user (client / prospective purchaser or their representative) — answers and comments are recorded in Section 3 of the report. <span class="count-pill" id="q-summary"></span></p>
+        <div id="q-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 3: RECORDS REVIEW ============ -->
+    <section class="tab-panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records" hidden>
+      <div class="card">
+        <h2>Historical records review</h2>
+        <p class="card-sub">Log each record source, whether it was reviewed, the date / edition / years, and a short summary of what it showed. Core sources for completeness: USGS topographic map, aerial photographs, Sanborn maps, city directories, title records and the federal database report.</p>
+        <div id="records-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 4: SITE RECONNAISSANCE ============ -->
+    <section class="tab-panel" id="panel-recon" role="tabpanel" aria-labelledby="tab-recon" hidden>
+      <div class="card">
+        <h2>Site reconnaissance</h2>
+        <p class="card-sub">Record what was observed during the site visit. <span class="count-pill" id="recon-summary"></span></p>
+        <div id="recon-list"></div>
+        <div class="field" style="margin-top:14px">
+          <label for="recon-notes">General observations and limitations</label>
+          <textarea id="recon-notes" placeholder="Weather, access limitations, areas not inspected, adjoining property observations…"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 5: INTERVIEWS ============ -->
+    <section class="tab-panel" id="panel-interviews" role="tabpanel" aria-labelledby="tab-interviews" hidden>
+      <div class="card">
+        <h2>Interviews</h2>
+        <p class="card-sub">People interviewed (current owner, occupant, property manager, former owner, neighbor, local official) and what they reported.</p>
+        <div id="interviews-list"></div>
+        <p class="empty-note" id="interviews-empty">No interviews recorded yet.</p>
+        <div class="list-head">
+          <h3>Add an interview</h3>
+          <button type="button" class="btn-secondary btn-sm" id="add-interview">+ Add interview</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 6: FINDINGS & OPINIONS ============ -->
+    <section class="tab-panel" id="panel-findings" role="tabpanel" aria-labelledby="tab-findings" hidden>
+      <div class="card">
+        <h2>Findings &amp; opinions</h2>
+        <p class="card-sub">Record each finding as a recognized environmental condition (REC), controlled REC (CREC), historical REC (HREC) or de minimis condition — with its location, basis, impact / opinion and recommendation. Classification is the Environmental Professional's judgment.</p>
+        <label class="check-opt"><input type="checkbox" id="no-findings" /> No RECs, CRECs, HRECs, or de minimis conditions were identified.</label>
+        <div id="findings-list"></div>
+        <p class="empty-note" id="findings-empty">No findings recorded yet.</p>
+        <div class="list-head">
+          <h3>Add a finding <span class="count-pill" id="findings-summary"></span></h3>
+          <button type="button" class="btn-secondary btn-sm" id="add-finding">+ Add finding</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 7: CONCLUSIONS & DATA GAPS ============ -->
+    <section class="tab-panel" id="panel-conclusions" role="tabpanel" aria-labelledby="tab-conclusions" hidden>
+      <div class="card">
+        <h2>Conclusions &amp; data gaps</h2>
+        <div class="field">
+          <label for="summary">Executive summary (optional — leave blank to auto-generate from the report)</label>
+          <textarea id="summary" style="min-height:90px" placeholder="Brief summary for the client: purpose, scope, key findings and recommendations."></textarea>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="conclusions">Conclusions</label>
+          <textarea id="conclusions" style="min-height:90px" placeholder="Significant conclusions and opinions regarding the property…"></textarea>
+        </div>
+        <div class="form-subhead">Data gaps</div>
+        <label class="check-opt"><input type="checkbox" id="no-data-gaps" /> No significant data gaps identified.</label>
+        <div id="data-gaps-list"></div>
+        <p class="empty-note" id="data-gaps-empty">No data gaps recorded yet.</p>
+        <div class="list-head">
+          <h3>Add a data gap</h3>
+          <button type="button" class="btn-secondary btn-sm" id="add-data-gap">+ Add data gap</button>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="recommendations">Recommendations</label>
+          <textarea id="recommendations" placeholder="e.g. Conduct a limited Phase II ESA investigation…"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 8: NON-SCOPE ============ -->
+    <section class="tab-panel" id="panel-nonscope" role="tabpanel" aria-labelledby="tab-nonscope" hidden>
+      <div class="card">
+        <h2>Non-scope considerations</h2>
+        <p class="card-sub">Items outside the scope of the assessment unless the EP marks them "In scope" or "Referenced". <span class="count-pill" id="nonscope-summary"></span></p>
+        <div id="nonscope-list"></div>
+        <div class="field" style="margin-top:14px">
+          <label for="nonscope-notes">Non-scope notes</label>
+          <textarea id="nonscope-notes" placeholder="Add exceptions, client-requested items, or references to separate reports…"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 9: PHOTOS ============ -->
+    <section class="tab-panel" id="panel-photos" role="tabpanel" aria-labelledby="tab-photos" hidden>
+      <div class="card">
+        <h2>Photo appendix</h2>
+        <p class="card-sub">Drag and drop site photographs or choose files. Each image is resized in your browser (max 1600 px wide, JPEG) and stored only on this device. Add a caption, date and direction — the PDF appendix places up to two photos per page automatically. <span class="count-pill" id="photo-summary"></span></p>
+        <div class="dropzone" id="photo-drop">
+          <div>Drag &amp; drop site photographs here, or</div>
+          <button type="button" class="btn-secondary btn-sm" id="photo-pick">Choose photos</button>
+          <input type="file" id="photo-input" accept="image/*" multiple hidden />
+        </div>
+        <div class="photo-grid" id="photo-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 10: REVIEW & EXPORT ============ -->
+    <section class="tab-panel" id="panel-export" role="tabpanel" aria-labelledby="tab-export" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Draft completeness check</h2>
+          <p class="card-sub"><span class="count-pill" id="completeness-summary"></span> Checks are advisory — a DRAFT report can be exported at any stage.</p>
+          <div class="check-list" id="completeness-list"></div>
+        </div>
+        <div class="card">
+          <h2>Export the DRAFT report</h2>
+          <p class="card-sub">Letter-size (612 × 792 pt) vector PDF built in your browser with pdf-lib: cover page, table of contents with page numbers, numbered sections, REC table, photo appendix with embedded images, page footers and the full disclaimer on every page. No watermark.</p>
+          <div class="tool-actions" style="margin-bottom:12px">
+            <button type="button" class="btn-primary" id="download-pdf">⤓ Download report PDF</button>
+            <button type="button" class="btn-secondary btn-sm" id="save-json-2">Save JSON backup</button>
+          </div>
+          <div class="stat-grid" id="report-stats">
+            <div class="stat-box"><span>Records reviewed</span><strong id="stat-records">0</strong></div>
+            <div class="stat-box"><span>Findings</span><strong id="stat-findings">0</strong></div>
+            <div class="stat-box"><span>Interviews</span><strong id="stat-interviews">0</strong></div>
+            <div class="stat-box"><span>Photos</span><strong id="stat-photos">0</strong></div>
+          </div>
+          <div class="disclaimer-inline">DRAFT Phase I ESA report builder — not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. Must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10.</div>
+          <p class="muted small" style="margin:12px 0 0">The export contains: Executive Summary · Project &amp; Site Overview · User Questionnaire · Historical Records Review · Site Reconnaissance · Interviews · Findings &amp; Opinions · Conclusions &amp; Data Gaps · Non-Scope Considerations · EP Certification &amp; Signatures · Appendix A — Site Photographs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 11: PRO ============ -->
+    <section class="tab-panel" id="panel-pro" role="tabpanel" aria-labelledby="tab-pro" hidden>
+      <div class="card">
+        <h2>EsaOrbit Pro <span class="pro-tag">Planned</span></h2>
+        <p class="card-sub">EsaOrbit Pro is planned as a <strong>$29 one-time license</strong> — <strong>Planned — not on sale yet</strong>. There is no checkout or payment link.</p>
+        <ul class="pro-list">
+          <li><strong>Unlimited saved projects</strong> — keep many properties in this browser and switch between them</li>
+          <li><strong>Custom company logo and cover page</strong> — letterhead and branded report cover</li>
+          <li><strong>Batch ZIP export</strong> — generate reports for several properties at once</li>
+          <li><strong>DOCX export</strong> — editable Word version to paste into your firm's template</li>
+          <li><strong>Priority feature requests</strong></li>
+        </ul>
+        <div class="pro-notice">Planned — not on sale yet. The free tool includes the full structured builder, the complete checklist set, the REC / CREC / HREC table, the photo appendix, vector PDF export without a watermark, and JSON save / restore.</div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="section container" id="how">
+    <h2>How EsaOrbit works</h2>
+    <p>Five steps, nothing to install, nothing uploaded. The subject property, client and deal details stay in the browser tab.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>1 · Set up the project &amp; site</h3>
+        <p>Report purpose and date, client, site address, parcel / APN, acreage, coordinates and the Environmental Professional's qualifications.</p>
+      </div>
+      <div class="step">
+        <h3>2 · Fill the structured sections</h3>
+        <p>User questionnaire, historical records review (topographic maps, aerials, Sanborn, city directories, databases, title), site reconnaissance checklist, interviews and non-scope considerations.</p>
+      </div>
+      <div class="step">
+        <h3>3 · Classify findings &amp; opinions</h3>
+        <p>Add each REC, CREC, HREC or de minimis condition with location, description, basis, impact and recommendation; record conclusions and data gaps.</p>
+      </div>
+      <div class="step">
+        <h3>4 · Add site photographs</h3>
+        <p>Drag and drop images from the site visit. They are resized locally, given captions, dates and directions, and flow into the photo appendix automatically.</p>
+      </div>
+      <div class="step">
+        <h3>5 · Check completeness and export</h3>
+        <p>Review the completeness checklist, then download a Letter-size vector PDF with cover, table of contents, page numbers and the disclaimer on every page.</p>
+      </div>
+      <div class="step">
+        <h3>Always · 100% local</h3>
+        <p>No account, no server upload, no analytics, no cookies. Save or restore the whole project as a local JSON file; optional autosave stays in IndexedDB in this browser.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="section container" id="features">
+    <h2>What is included</h2>
+    <div class="feature-grid">
+      <div class="feature"><span class="num">§</span><h3>Structured report sections</h3><p>Project &amp; site, user questionnaire, historical records review, site reconnaissance, interviews, findings, conclusions &amp; data gaps, non-scope and EP certification.</p></div>
+      <div class="feature"><span class="num">REC</span><h3>Findings &amp; opinions table</h3><p>REC, CREC, HREC and de minimis conditions with location, description, basis / evidence, impact and recommendation — plus a "no RECs identified" statement.</p></div>
+      <div class="feature"><span class="num">📷</span><h3>Photo appendix</h3><p>Local drag-and-drop images, auto-resized in the browser, with caption, date and direction (N/S/E/W and more); auto-paginated into the PDF.</p></div>
+      <div class="feature"><span class="num">✓</span><h3>Completeness checks</h3><p>Advisory checks for dates, client, parcel, EP qualifications, questionnaire answers, core records, reconnaissance, interviews, findings, data gaps and photos.</p></div>
+      <div class="feature"><span class="num">⇩</span><h3>Letter vector PDF · no watermark</h3><p>pdf-lib Letter-size PDF with cover, table of contents, page numbers and the full disclaimer on every page; images embedded in the photo appendix.</p></div>
+      <div class="feature"><span class="num">⇄</span><h3>JSON backup · autosave</h3><p>Save the entire project (including photos) as a JSON file and restore it later; optional autosave keeps the working draft in this browser only.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ PRO ============ -->
+  <section class="section container" id="pro">
+    <div class="pro-card" id="proBox">
+      <span class="planned-badge">Planned — not on sale yet</span>
+      <h2 style="margin:12px 0 6px">EsaOrbit Pro — $29 one-time (planned)</h2>
+      <p style="margin:0;color:var(--text-2);max-width:820px">The free tool stays free: the full structured builder, checklist set, REC table, photo appendix, vector PDF export without a watermark and JSON backup are available now. Pro is planned as a $29 one-time license for EPs and small firms running many properties:</p>
+      <ul class="pro-list">
+        <li><strong>Unlimited saved projects</strong> — keep many properties locally and switch between them</li>
+        <li><strong>Custom company logo and cover page</strong> — branded report cover and letterhead</li>
+        <li><strong>Batch ZIP export</strong> — generate reports for several properties at once</li>
+        <li><strong>DOCX export</strong> — editable Word version for your firm's template</li>
+      </ul>
+      <div class="pro-notice">Planned — not on sale yet. There is no checkout or payment link. Nothing you enter into EsaOrbit is sent anywhere in the free or planned Pro tier.</div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section container-narrow" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <details open><summary>Is EsaOrbit environmental engineering advice or an ASTM compliance certification?</summary><p>No. EsaOrbit is a DRAFT Phase I ESA report builder — not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. The report must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10.</p></details>
+      <details><summary>Does EsaOrbit upload my site data, client information or photos?</summary><p>No. Everything runs inside your browser tab: the page loads only its own files, there is no analytics or third-party script, and a Content-Security-Policy blocks connections to other hosts. Your data, photos and JSON backups stay on this device.</p></details>
+      <details><summary>Is EsaOrbit affiliated with or endorsed by ASTM International?</summary><p>No. ASTM® is a registered trademark of ASTM International. EsaOrbit is independent; its section layout and checklists are original wording organized around the ASTM E1527-21 framework and do not reproduce the standard. 40 CFR Part 312 (All Appropriate Inquiries) is a public federal regulation cited for reference.</p></details>
+      <details><summary>What sections does the report include?</summary><p>Executive summary, project and site overview, user questionnaire, historical records review, site reconnaissance, interviews, findings and opinions (REC / CREC / HREC / de minimis), conclusions and data gaps, non-scope considerations, EP certification and signatures, and Appendix A site photographs.</p></details>
+      <details><summary>What is a REC, CREC, HREC or de minimis condition?</summary><p>They are findings categories used in Phase I ESA reporting. A recognized environmental condition (REC) is an indication of a hazardous substance or petroleum product release or likely release. A controlled REC (CREC) is a REC with a land-use restriction or engineered control. A historical REC (HREC) is a past release that has been addressed to regulatory standards. A de minimis condition is a minor condition that does not rise to a REC. Final classification is the Environmental Professional's judgment.</p></details>
+      <details><summary>Is the PDF watermarked? Does it include a table of contents?</summary><p>No watermark. The Letter-size vector PDF is built locally with pdf-lib and includes a cover page, a table of contents with page numbers, numbered sections, page footers and the full disclaimer on every page, plus the photo appendix with embedded images.</p></details>
+      <details><summary>How are site photographs handled?</summary><p>Drag and drop images or pick files from your device. Each photo is resized in the browser (max 1600 px wide, JPEG) and stored locally in IndexedDB. Add a caption, date and direction; the PDF appendix places up to two photos per page automatically.</p></details>
+      <details><summary>Is there a Pro plan?</summary><p>EsaOrbit Pro is planned as a $29 one-time license — not on sale yet. Planned extras: unlimited projects, custom company logo and cover, batch ZIP and DOCX export. The free tool includes the full structured builder, photo appendix, vector PDF without watermark and JSON backup.</p></details>
+    </div>
+    <p class="small muted" style="margin-top:14px">More questions? See the <a href="faq.html">full FAQ</a>, <a href="about.html">about EsaOrbit</a> or the <a href="privacy.html">privacy policy</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <strong>EsaOrbit</strong> · <span>Browser-local DRAFT Phase I ESA report builder — 100% in your browser.</span>
+    </div>
+    <div class="footer-links">
+      <a href="#tool">Open the tool</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://runlocaltools.com/">RunLocalTools — more private browser tools</a>
+    </div>
+  </div>
+  <div class="container">
+    <p class="footer-note">DRAFT Phase I ESA report builder — not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. Must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10. Not affiliated with ASTM International; ASTM® is a trademark of ASTM International.</p>
+  </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://signlane.runlocaltools.com/">SignLane</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
+    <a href="https://waveorbit.runlocaltools.com/">WaveOrbit</a>
+    <a href="https://upscalenest.runlocaltools.com/">UpscaleNest</a>
+    <a href="https://invoorbit.runlocaltools.com/">InvoOrbit</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/vendor/pdf-lib.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<title>Privacy policy — EsaOrbit</title>
+<meta name="description" content="EsaOrbit privacy policy: 100% browser-local processing, no upload, no analytics, no cookies, no third-party scripts. Drafts and photos stay in the browser." />
+<link rel="canonical" href="https://esaorbit.runlocaltools.com/privacy.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#070b12" />
+<meta property="og:site_name" content="EsaOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Privacy policy — EsaOrbit" />
+<meta property="og:description" content="EsaOrbit privacy policy: 100% browser-local processing, no upload, no analytics, no cookies, no third-party scripts. Drafts and photos stay in the browser." />
+<meta property="og:url" content="https://esaorbit.runlocaltools.com/privacy.html" />
+<meta property="og:image" content="https://esaorbit.runlocaltools.com/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Privacy policy — EsaOrbit" />
+<meta name="twitter:description" content="EsaOrbit privacy policy: 100% browser-local processing, no upload, no analytics, no cookies, no third-party scripts. Drafts and photos stay in the browser." />
+<meta name="twitter:image" content="https://esaorbit.runlocaltools.com/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="EsaOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="24" fill="none" stroke="#04130d" stroke-width="9"/><ellipse cx="50" cy="52" rx="40" ry="15" fill="none" stroke="#04130d" stroke-width="7" transform="rotate(-24 50 52)"/><circle cx="50" cy="52" r="7" fill="#04130d"/></svg></span>
+      Esa<em>Orbit</em>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html#tool">Tool</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="index.html#tool" class="nav-cta">Open the tool</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-body">
+  <div class="container-narrow">
+    <a class="back-link" href="index.html">← Back to EsaOrbit</a>
+    <h1>Privacy policy</h1>
+    <p class="muted">Last updated: 23 December 2026</p>
+
+    <div class="prose-card" style="margin:14px 0 22px">
+      <strong>Short version:</strong> EsaOrbit runs entirely in your browser. What you type, drop or photograph is never sent to a server. There is no account, no analytics, no advertising, no cookie and no third-party script. Drafts and photos are stored only on your device (IndexedDB), and you can erase them at any time with the Clear button or your browser's site-data controls.
+    </div>
+
+    <h2>What EsaOrbit processes, and where</h2>
+    <table class="page-table">
+      <thead><tr><th>Data</th><th>Where it lives</th><th>Who receives it</th></tr></thead>
+      <tbody>
+        <tr><td>Report fields (site, client, questionnaire, records, reconnaissance, interviews, findings, conclusions, non-scope)</td><td>In the page's memory while open; autosaved to this browser's IndexedDB (database <code>esaorbit</code>, store <code>kv</code>, key <code>draft</code>) when "Autosave in this browser" is on</td><td>Nobody — no network request carries it</td></tr>
+        <tr><td>Site photographs</td><td>Resized in the browser canvas, then stored only in the same IndexedDB draft; embedded into the PDF you download</td><td>Nobody</td></tr>
+        <tr><td>Autosave preference</td><td>This browser's localStorage (<code>esaorbit_autosave</code>)</td><td>Nobody</td></tr>
+        <tr><td>JSON backup</td><td>A file your browser downloads to your device when you click Save JSON</td><td>Nobody except wherever you choose to store or send the file</td></tr>
+        <tr><td>Report PDF</td><td>Generated in the browser and downloaded to your device</td><td>Nobody except wherever you choose to store or send it</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What is transmitted</h2>
+    <p>Nothing you enter is transmitted. The page loads only its own static files from this site: HTML pages, <code>assets/style.css</code>, <code>assets/app.js</code>, <code>assets/vendor/pdf-lib.min.js</code>, <code>assets/og-image.png</code> and <code>assets/favicon.svg</code>. To enforce this, every page declares a Content-Security-Policy with <code>connect-src 'self'</code>, <code>script-src 'self'</code> and <code>default-src 'self'</code>, so the browser refuses any request to another host. There is no analytics tag, no advertising script, no pixel and no third-party font.</p>
+    <p>You can verify this yourself: open your browser's developer tools → Network tab, reload the page, then fill in the report or click Download report PDF — all requests go to this site only, and generating the PDF makes no request at all.</p>
+
+    <h2>Hosting</h2>
+    <p>This site is hosted as a static site on GitHub Pages. Like any web server, GitHub may record standard access logs (IP address, browser user agent, requested file) for the files the page loads. That applies to every website you visit and does not include anything you type into EsaOrbit.</p>
+
+    <h2>Cookies and tracking</h2>
+    <p>EsaOrbit sets no cookies, loads no tracking script and performs no cross-site or behavioral advertising. Only the two local storage uses described above exist.</p>
+
+    <h2>Your control</h2>
+    <ul>
+      <li><strong>Clear</strong> in the toolbar deletes the autosaved draft (and its photos) from this browser.</li>
+      <li>Switching "Autosave in this browser" off stops further storage; the existing draft stays until you clear it.</li>
+      <li>Your browser's site-data settings can remove IndexedDB and localStorage for this site at any time.</li>
+      <li>Because nothing is sent to us, there is no server-side copy to delete.</li>
+    </ul>
+
+    <h2>Children</h2>
+    <p>EsaOrbit is a professional document tool and is not directed at children under 13.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the date at the top of this page will be updated.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy can be raised through the <a href="faq.html">FAQ page</a> and the RunLocalTools contact link.</p>
+
+    <div class="disclaimer-inline"><strong>DRAFT Phase I ESA report builder — not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. Must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10.</strong></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><strong>EsaOrbit</strong> · <span>Browser-local DRAFT Phase I ESA report builder — 100% in your browser.</span></div>
+    <div class="footer-links">
+      <a href="index.html#tool">Open the tool</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://runlocaltools.com/">RunLocalTools — more private browser tools</a>
+    </div>
+  </div>
+  <div class="container">
+    <p class="footer-note">DRAFT Phase I ESA report builder — not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. Must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10. Not affiliated with ASTM International; ASTM® is a trademark of ASTM International.</p>
+  </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://signlane.runlocaltools.com/">SignLane</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
+    <a href="https://waveorbit.runlocaltools.com/">WaveOrbit</a>
+    <a href="https://upscalenest.runlocaltools.com/">UpscaleNest</a>
+    <a href="https://invoorbit.runlocaltools.com/">InvoOrbit</a>
+  </div>
+</footer>
+</body>
+</html>
