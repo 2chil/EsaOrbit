@@ -2,7 +2,7 @@
 
 **Browser-local DRAFT Phase I ESA report builder — 100% in your browser.**
 
-Live: https://runlocaltools.com/EsaOrbit/ (target subdomain: https://esaorbit.runlocaltools.com/)
+Live: https://esaorbit.runlocaltools.com/
 
 EsaOrbit is a free, static web tool for Environmental Professionals, environmental consultants and due-diligence teams. It assembles a structured DRAFT Phase I ESA report — project and site overview, user questionnaire, historical records review, site reconnaissance, interviews, findings and opinions (REC / CREC / HREC / de minimis), conclusions and data gaps, non-scope considerations, EP certification and a photo appendix — and exports a Letter-size vector PDF with a table of contents and page numbers. Everything runs in the browser tab: no upload, no account, no analytics, no cookie, no third-party script.
 

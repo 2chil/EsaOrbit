@@ -95,7 +95,11 @@ PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html"]
 ASSETS = ["assets/style.css", "assets/app.js", "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg"]
 SISTERS = ["https://snipbg.runlocaltools.com/", "https://textorbit.runlocaltools.com/", "https://signlane.runlocaltools.com/",
            "https://saveimageas.runlocaltools.com/", "https://gridtosheet.runlocaltools.com/", "https://waveorbit.runlocaltools.com/",
-           "https://upscalenest.runlocaltools.com/", "https://invoorbit.runlocaltools.com/"]
+           "https://upscalenest.runlocaltools.com/", "https://invoorbit.runlocaltools.com/",
+           "https://payapporbit.runlocaltools.com/", "https://sdsorbit.runlocaltools.com/",
+           "https://superbillorbit.runlocaltools.com/", "https://leaseorbit.runlocaltools.com/",
+           "https://nutrilabelorbit.runlocaltools.com/", "https://stormorbit.runlocaltools.com/",
+           "https://medchronorbit.runlocaltools.com/"]
 
 
 def static_checks(base):
@@ -155,7 +159,7 @@ def static_checks(base):
 
     for p in PAGES:
         ok = all(s in htmls[p] for s in SISTERS) and "https://runlocaltools.com/" in htmls[p]
-        check("footer hub + 8 sister links on " + p, ok)
+        check(f"footer hub + {len(SISTERS)} sister links on " + p, ok)
 
     for p in ["index.html", "about.html", "faq.html", "privacy.html"]:
         t = re.search(r"<title>(.*?)</title>", htmls[p], re.S).group(1)

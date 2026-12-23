@@ -11,6 +11,7 @@ import json
 import pathlib
 import re
 import sys
+import urllib.parse
 import urllib.request
 import warnings
 
@@ -25,7 +26,7 @@ OUT = ROOT.parent / "test-output"
 SHOTS.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 
-LIVE = "https://runlocaltools.com/EsaOrbit/"
+LIVE = "https://esaorbit.runlocaltools.com/"
 LEGACY = "http://2chil.github.io/EsaOrbit/"
 CANON = "https://esaorbit.runlocaltools.com/"
 DISCLAIMER = "DRAFT Phase I ESA report builder — not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. Must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10."
@@ -59,10 +60,32 @@ def http_get(url, follow=True):
         return 0, b"", url
 
 
+
+def legacy_chain(url, max_hops=5):
+    """Follow redirects hop by hop (no auto-follow); return (final status, final URL)."""
+    loc = url
+    st = 0
+    for _ in range(max_hops):
+        opener = urllib.request.build_opener(NoRedirect)
+        try:
+            with opener.open(loc, timeout=30) as r:
+                return r.status, r.geturl()
+        except urllib.error.HTTPError as e:
+            st = e.code
+            nxt = e.headers.get("Location", "")
+            if st in (301, 302, 303, 307, 308) and nxt:
+                loc = urllib.parse.urljoin(loc, nxt)
+                continue
+            return st, loc
+        except Exception:
+            return 0, loc
+    return st, loc
+
+
 def static_checks():
     st, body, final = http_get(LIVE)
     check("live URL 200", st == 200 and len(body) > 5000, st)
-    check("live final URL is runlocaltools.com/EsaOrbit/", final.rstrip("/") == LIVE.rstrip("/"), final)
+    check("live final URL is esaorbit.runlocaltools.com/", final.rstrip("/") == LIVE.rstrip("/"), final)
     idx = body.decode("utf-8", "ignore")
     check("live canonical (esaorbit subdomain)", '<link rel="canonical" href="' + CANON + '"' in idx)
     check("live JSON-LD WebApplication + FAQPage", '"WebApplication"' in idx and '"FAQPage"' in idx)
@@ -72,8 +95,10 @@ def static_checks():
     check("live direct 200 (no redirect)", st0 == 200, st0)
 
     # legacy 2chil.github.io/EsaOrbit/ -> runlocaltools.com/EsaOrbit/
-    stl, _, finall = http_get(LEGACY)
-    check("legacy github.io URL resolves to runlocaltools.com/EsaOrbit/", stl == 200 and finall.rstrip("/") == LIVE.rstrip("/"), (stl, finall))
+    stl, finall = legacy_chain(LEGACY)
+    check("legacy github.io URL chain ends at esaorbit.runlocaltools.com", stl == 200 and finall.rstrip("/") == LIVE.rstrip("/"), (stl, finall))
+    stop, finallp = legacy_chain("https://runlocaltools.com/EsaOrbit/")
+    check("old runlocaltools.com/EsaOrbit/ path redirects to esaorbit subdomain", stop == 200 and finallp.rstrip("/") == LIVE.rstrip("/"), (stop, finallp))
 
     for p in ["about.html", "faq.html", "privacy.html", "404.html", "robots.txt", "sitemap.xml", "THIRD_PARTY_LICENSES.md", "README.md",
               "assets/style.css", "assets/app.js", "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg"]:
@@ -198,8 +223,8 @@ async def main():
         await page.screenshot(path=str(SHOTS / "live-export.png"))
 
         # network audit
-        bad_host = [r for r in reqs if not (r["url"].startswith("https://runlocaltools.com/") or r["url"].startswith("https://www.runlocaltools.com/"))]
-        check("live network: only runlocaltools.com requests", len(bad_host) == 0, bad_host[:3])
+        bad_host = [r for r in reqs if not (r["url"].startswith("https://esaorbit.runlocaltools.com/"))]
+        check("live network: only esaorbit.runlocaltools.com requests", len(bad_host) == 0, bad_host[:3])
         check("live network: GET only, no bodies", all(r["method"] == "GET" and r["post"] is None for r in reqs))
         check("live: no console/page errors", len(errs) == 0, errs[:5])
         await ctx.close()
