@@ -452,10 +452,11 @@
    * Persistence: IndexedDB autosave + JSON save/restore
    * ------------------------------------------------------------------ */
   const DB_NAME = 'esaorbit', STORE = 'kv', DRAFT_KEY = 'draft', AUTOSAVE_PREF = 'esaorbit_autosave';
+  const PRO_STORE = 'projects';
   function openDb() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+      const req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE); if (!db.objectStoreNames.contains(PRO_STORE)) db.createObjectStore(PRO_STORE, { keyPath: 'id' }); };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
@@ -685,7 +686,10 @@
     return r;
   }
 
-  async function buildPdf() {
+  async function buildPdf(stateOverride) {
+    const prevState = state;
+    if (stateOverride) state = stateOverride;
+    try {
     const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
     const doc = await PDFDocument.create();
     doc.setTitle('Phase I ESA DRAFT Report - ' + (state.project.siteName || state.project.address || 'Subject Property'));
@@ -858,6 +862,14 @@
     const draftW = fonts.bold.widthOfTextAtSize('DRAFT REPORT', 9) + 16;
     cover.drawRectangle({ x: PW - M - draftW, y: PH - 52, width: draftW, height: 18, color: C.warnBg, borderColor: C.warnBorder, borderWidth: 0.8 });
     drawLineText(cover, 'DRAFT REPORT', PW - M - draftW + 8, PH - 46, fonts.bold, 9, C.warnText);
+
+    // Pro: custom company logo on the report cover page
+    const _brandLogo = await embedBrandImage(doc, activeBrand().logo);
+    if (_brandLogo) {
+      const _lsc = Math.min(120 / (_brandLogo.width || 200), 30 / (_brandLogo.height || 60));
+      const _lw = (_brandLogo.width || 200) * _lsc, _lh = (_brandLogo.height || 60) * _lsc;
+      cover.drawImage(_brandLogo, { x: PW - M - draftW - 12 - _lw, y: PH - 28 - _lh, width: _lw, height: _lh });
+    }
 
     let cy = PH - 130;
     const tLines = wrap('PHASE I ENVIRONMENTAL SITE ASSESSMENT', fonts.bold, 23, CW);
@@ -1248,7 +1260,8 @@
       drawLineText(pg, pnum, M + CW - pw, 32, fonts.regular, 7.5, C.muted);
     }
 
-    return doc.save();
+    return await doc.save();
+    } finally { state = prevState; }
   }
 
   function summariseFindings() {
@@ -1282,6 +1295,363 @@
     } finally {
       btn.disabled = false; btn.textContent = old;
     }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Pro: project library, company logo, DOCX export, batch ZIP
+   * ------------------------------------------------------------------ */
+  const PRO_LIMIT = 1;
+  const PRO_BRAND_KEY = 'esaorbit_brand_v1';
+  function isPro() { return !!(window.EsaPro && window.EsaPro.isActive()); }
+  function track(name, params) {
+    try { if (typeof window.rltTrack === 'function') window.rltTrack(name, params || {}); } catch (e) {}
+  }
+  function gate(feature, message) {
+    track('pro_gate_click', { feature: feature });
+    toast(message || 'This is a Pro feature. Activate a license to use it.', true);
+    if (window.EsaPro) window.EsaPro.openModal();
+  }
+  function readBrand() {
+    try {
+      const raw = localStorage.getItem(PRO_BRAND_KEY);
+      const b = raw ? JSON.parse(raw) : null;
+      return b && typeof b === 'object' ? { logo: typeof b.logo === 'string' ? b.logo : '' } : { logo: '' };
+    } catch (e) { return { logo: '' }; }
+  }
+  function activeBrand() { return isPro() ? readBrand() : { logo: '' }; }
+  function writeBrand(b) { try { localStorage.setItem(PRO_BRAND_KEY, JSON.stringify(b)); return true; } catch (e) { return false; } }
+
+  async function embedBrandImage(doc, dataUrl) {
+    if (!dataUrl) return null;
+    const m = /^data:image\/(png|jpe?g);base64,(.+)$/i.exec(dataUrl);
+    if (!m) return null;
+    try {
+      const bin = atob(m[2]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return m[1].toLowerCase() === 'png' ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+    } catch (e) { return null; }
+  }
+
+
+  /* local ZIP writer (Store / Deflate-raw via CompressionStream) */
+  var CRC_TABLE = null;
+  function crcTable() {
+    if (CRC_TABLE) return CRC_TABLE;
+    var table = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    CRC_TABLE = table;
+    return table;
+  }
+  function crc32(bytes) {
+    var table = crcTable();
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xFF];
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function dosDateTime(d) {
+    var time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((Math.floor(d.getSeconds() / 2)) & 31);
+    var date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+    return { time: time, date: date };
+  }
+  async function deflateRaw(bytes) {
+    if (typeof CompressionStream === "undefined" || typeof Response === "undefined") return null;
+    try {
+      var stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (e) { return null; }
+  }
+  async function buildZip(entries) {
+    var encoder = new TextEncoder();
+    var stamp = dosDateTime(new Date());
+    var parts = [], central = [], offset = 0;
+    for (var i = 0; i < entries.length; i++) {
+      var nameBytes = encoder.encode(entries[i].name);
+      var raw = entries[i].data instanceof Uint8Array ? entries[i].data : new Uint8Array(entries[i].data);
+      var crc = crc32(raw);
+      var method = 0, payload = raw;
+      if (raw.length > 512) {
+        var deflated = await deflateRaw(raw);
+        if (deflated && deflated.length < raw.length) { method = 8; payload = deflated; }
+      }
+      var local = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, method, true); lv.setUint16(10, stamp.time, true); lv.setUint16(12, stamp.date, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, payload.length, true); lv.setUint32(22, raw.length, true);
+      lv.setUint16(26, nameBytes.length, true); lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      parts.push(local, payload);
+      var cd = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, method, true); cv.setUint16(12, stamp.time, true); cv.setUint16(14, stamp.date, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, payload.length, true); cv.setUint32(24, raw.length, true);
+      cv.setUint16(28, nameBytes.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      central.push(cd);
+      offset += local.length + payload.length;
+    }
+    var centralSize = 0;
+    for (var j = 0; j < central.length; j++) centralSize += central[j].length;
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+    var total = offset + centralSize + eocd.length;
+    var out = new Uint8Array(total), pos = 0;
+    for (var a = 0; a < parts.length; a++) { out.set(parts[a], pos); pos += parts[a].length; }
+    for (var b = 0; b < central.length; b++) { out.set(central[b], pos); pos += central[b].length; }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  function idbProjectsAll() {
+    return openDb().then(db => new Promise((resolve, reject) => {
+      const req = db.transaction(PRO_STORE, 'readonly').objectStore(PRO_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    }));
+  }
+  function idbProjectPut(obj) {
+    return openDb().then(db => new Promise((resolve, reject) => {
+      const t = db.transaction(PRO_STORE, 'readwrite');
+      t.objectStore(PRO_STORE).put(obj);
+      t.oncomplete = () => resolve();
+      t.onerror = () => reject(t.error);
+    }));
+  }
+  function idbProjectDel(id) {
+    return openDb().then(db => new Promise((resolve, reject) => {
+      const t = db.transaction(PRO_STORE, 'readwrite');
+      t.objectStore(PRO_STORE).delete(id);
+      t.oncomplete = () => resolve();
+      t.onerror = () => reject(t.error);
+    }));
+  }
+  function fmtSavedAt(iso) {
+    try { const d = new Date(iso); return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso || ''; }
+  }
+  async function proRefreshProjects() {
+    const listEl = $('proProjectList'), emptyEl = $('proProjectEmpty'), hintEl = $('proLibraryHint');
+    if (!listEl) return;
+    let list = [];
+    try { list = await idbProjectsAll(); } catch (e) { list = []; }
+    list.sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
+    if (hintEl) hintEl.textContent = isPro()
+      ? 'Pro: unlimited saved projects in this browser.'
+      : 'Free saves ' + PRO_LIMIT + ' project slot. Pro unlocks unlimited projects and the batch ZIP.';
+    if (emptyEl) emptyEl.hidden = list.length > 0;
+    listEl.innerHTML = list.map(rec => {
+      const site = rec.state && rec.state.project ? (rec.state.project.siteName || rec.state.project.address || '') : '';
+      return '<div class="pro-item" data-id="' + esc(rec.id) + '">' +
+        '<div><strong>' + esc(rec.name || 'Untitled project') + '</strong><br /><span class="muted small">' +
+        esc([site, 'saved ' + fmtSavedAt(rec.savedAt)].filter(Boolean).join(' · ')) + '</span></div>' +
+        '<div class="tool-actions"><button type="button" class="btn-secondary btn-sm" data-pro-load="' + esc(rec.id) + '">Load</button>' +
+        '<button type="button" class="btn-ghost btn-sm" data-pro-del="' + esc(rec.id) + '">Delete</button></div></div>';
+    }).join('');
+  }
+  async function proSaveCurrentProject() {
+    const nameEl = $('proProjectName');
+    const name = (nameEl && nameEl.value.trim()) || state.project.siteName || state.project.address || ('Project ' + new Date().toLocaleDateString());
+    let list = [];
+    try { list = await idbProjectsAll(); } catch (e) { list = []; }
+    if (!isPro() && list.length >= PRO_LIMIT) { gate('project_library', 'Free saves 1 project. Activate Pro to keep unlimited projects.'); return; }
+    const id = 'prj_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    try { await idbProjectPut({ id: id, name: name, savedAt: new Date().toISOString(), state: JSON.parse(JSON.stringify(state)) }); }
+    catch (e) { toast('Could not save the project (browser storage may be full).', true); return; }
+    if (nameEl) nameEl.value = '';
+    await proRefreshProjects();
+    toast('Project saved to this browser: ' + name);
+  }
+  async function proLoadProject(id) {
+    let list = [];
+    try { list = await idbProjectsAll(); } catch (e) { list = []; }
+    const rec = list.find(x => x.id === id);
+    if (!rec) { toast('That saved project was not found.', true); return; }
+    state = normalizeState(rec.state);
+    renderAll();
+    afterChange();
+    toast('Loaded project: ' + (rec.name || 'Untitled project'));
+  }
+  async function proDeleteProject(id) {
+    try { await idbProjectDel(id); } catch (e) { toast('Could not delete the saved project.', true); return; }
+    await proRefreshProjects();
+    toast('Saved project deleted from this browser.');
+  }
+  function proRenderBrand() {
+    const b = readBrand();
+    const img = $('proLogoPreview');
+    if (!img) return;
+    if (b.logo) { img.src = b.logo; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+  }
+  function proLogoPicked(file) {
+    if (!file) return;
+    if (!isPro()) { gate('logo', 'Company logo is a Pro feature. Activate a license to use it.'); return; }
+    if (file.size > 1024 * 1024) { toast('Logo is too large (max 1 MB).', true); return; }
+    if (!/^image\/(png|jpeg)$/i.test(file.type)) { toast('Upload a PNG or JPG logo.', true); return; }
+    const fr = new FileReader();
+    fr.onload = () => {
+      const b = readBrand(); b.logo = String(fr.result || '');
+      if (!writeBrand(b)) { toast('Could not save the logo in this browser.', true); return; }
+      proRenderBrand();
+      toast('Logo saved — it will be drawn on the report cover page.');
+    };
+    fr.readAsDataURL(file);
+  }
+
+  function xmlEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function docxParagraph(text, opts) {
+    const o = opts || {};
+    const rpr = (o.bold ? '<w:b/>' : '') + (o.size ? '<w:sz w:val="' + o.size + '"/><w:szCs w:val="' + o.size + '"/>' : '');
+    const pr = rpr ? '<w:rPr>' + rpr + '</w:rPr>' : '';
+    return '<w:p><w:pPr>' + pr + '</w:pPr><w:r>' + pr + '<w:t xml:space="preserve">' + xmlEsc(text) + '</w:t></w:r></w:p>';
+  }
+  async function buildDocxBytes(stateOverride) {
+    const prevState = state;
+    if (stateOverride) state = stateOverride;
+    try {
+      const p = state.project;
+      const paras = [];
+      const H = t => paras.push(docxParagraph(t, { bold: true, size: 32 }));
+      const H2 = t => paras.push(docxParagraph(t, { bold: true, size: 26 }));
+      const P = t => { if (String(t == null ? '' : t).trim()) paras.push(docxParagraph(String(t))); };
+      H('PHASE I ENVIRONMENTAL SITE ASSESSMENT — DRAFT REPORT');
+      P(DISCLAIMER);
+      P(ASTM_NOTICE);
+      H2('1. Executive Summary');
+      P(state.summary && state.summary.trim() ? state.summary : ('DRAFT Phase I ESA for ' + (p.siteName || p.address || 'the subject property') + '. Records reviewed: ' + reviewedCount() + ' of ' + RECORDS.length + '; findings: ' + state.findings.length + '.'));
+      H2('2. Project and Site Overview');
+      const fields = [
+        ['Report date', p.reportDate], ['Purpose', PURPOSE_LABELS[p.purpose] || p.purpose], ['Project number', p.projectNumber],
+        ['Client', p.clientName], ['Client contact', p.clientContact], ['Site name', p.siteName],
+        ['Address', [p.address, [p.city, p.state].filter(Boolean).join(', '), p.zip].filter(Boolean).join(', ')],
+        ['County', p.county], ['Parcel / APN', p.parcel], ['Site area (acres)', p.acreage], ['Zoning', p.zoning],
+        ['Current use', p.currentUse], ['Site description', p.siteDescription], ['Site visit date', p.siteVisitDate],
+        ['Environmental Professional', [p.preparerName, p.preparerTitle].filter(Boolean).join(', ')],
+        ['EP qualifications', p.qualifications], ['Firm', p.firm], ['Firm address', p.firmAddress], ['Contact', p.contact],
+        ['Reviewer', [p.reviewerName, p.reviewerTitle].filter(Boolean).join(', ')]
+      ];
+      for (const [k, v] of fields) if (v) P(k + ': ' + v);
+      H2('3. User Questionnaire');
+      state.questionnaire.forEach((row, i) => P((i + 1) + '. ' + QUESTIONNAIRE[i].q + ' — ' + (row.answer || 'Not provided') + (row.comment ? ' (' + row.comment + ')' : '')));
+      H2('4. Historical Records Review');
+      state.records.forEach((row, i) => P(RECORDS[i].label + ' — ' + (row.status || 'Not reviewed') + (row.date ? ' · ' + row.date : '') + (row.summary ? ': ' + row.summary : '')));
+      H2('5. Site Reconnaissance');
+      state.recon.forEach((row, i) => { if (row.status || row.notes) P(RECON[i].label + ' — ' + (row.status || '—') + (row.notes ? ': ' + row.notes : '')); });
+      P(state.reconNotes);
+      H2('6. Interviews');
+      if (!state.interviews.length) P('No interviews recorded.');
+      state.interviews.forEach((it, i) => P((i + 1) + '. ' + [it.name, it.role, it.date, it.contact, it.notes].filter(Boolean).join(' — ')));
+      H2('7. Findings and Opinions');
+      if (state.noFindings && !state.findings.length) P('No RECs, CRECs, HRECs, or de minimis conditions were identified.');
+      state.findings.forEach((f, i) => P((i + 1) + '. ' + (f.type || 'REC') + ' — ' + [f.location, f.description, f.basis ? 'Basis: ' + f.basis : '', f.impact ? 'Impact: ' + f.impact : '', f.recommendation ? 'Recommendation: ' + f.recommendation : ''].filter(Boolean).join(' | ')));
+      H2('8. Conclusions and Data Gaps');
+      P(state.conclusions);
+      if (state.noDataGaps) P('No significant data gaps identified.');
+      state.dataGaps.forEach((g, i) => P('Data gap ' + (i + 1) + ': ' + [g.description, g.significance ? 'Significance: ' + g.significance : '', g.resolution ? 'Resolution: ' + g.resolution : ''].filter(Boolean).join(' | ')));
+      if (state.recommendations) P('Recommendations: ' + state.recommendations);
+      H2('9. Non-Scope Considerations');
+      state.nonScope.forEach((row, i) => { if (row.status || row.note) P(NONSCOPE[i].label + ' — ' + (row.status || '—') + (row.note ? ': ' + row.note : '')); });
+      P(state.nonScopeNotes);
+      H2('10. Environmental Professional Certification and Signatures');
+      P('EP certification: ' + (p.certify ? 'checked' : 'not yet checked') + (p.certifiedDate ? ' · ' + p.certifiedDate : ''));
+      H2('Appendix A — Site Photographs');
+      if (!state.photos.length) P('No site photographs attached.');
+      state.photos.forEach((ph, i) => { const meta = [ph.date, ph.direction].filter(Boolean).join(' · '); P('Photo ' + (i + 1) + (ph.caption ? ' — ' + ph.caption : '') + (meta ? ' (' + meta + ')' : '')); });
+
+      const docXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + paras.join('') +
+        '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
+      const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '</Types>';
+      const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+        '</Relationships>';
+      const enc = new TextEncoder();
+      return await buildZip([
+        { name: '[Content_Types].xml', data: enc.encode(contentTypes) },
+        { name: '_rels/.rels', data: enc.encode(rels) },
+        { name: 'word/document.xml', data: enc.encode(docXml) }
+      ]);
+    } finally { state = prevState; }
+  }
+
+  async function proDownloadDocx() {
+    if (!isPro()) { gate('docx_export', 'DOCX export is a Pro feature. Activate a license to use it.'); return; }
+    const btn = $('proDocxBtn');
+    const old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Building DOCX…'; }
+    try {
+      const bytes = await buildDocxBytes();
+      const name = 'esaorbit-' + slug(state.project.siteName || state.project.address || 'project') + '-DRAFT.docx';
+      downloadBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), name);
+      toast('DOCX export downloaded (' + name + ').');
+    } catch (e) {
+      toast('Could not build the DOCX: ' + (e && e.message ? e.message : 'unknown error'), true);
+    } finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
+  }
+
+  async function proDownloadBatchZip() {
+    if (!isPro()) { gate('batch_zip', 'Batch ZIP export is a Pro feature. Activate a license to use it.'); return; }
+    const btn = $('proBatchZipBtn');
+    let list = [];
+    try { list = await idbProjectsAll(); } catch (e) { list = []; }
+    if (!list.length) { toast('Save at least one project to the library first.', true); return; }
+    const old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Building ZIP…'; }
+    try {
+      const entries = [];
+      const used = {};
+      for (const rec of list) {
+        const s = normalizeState(rec.state);
+        let base = slug(rec.name || s.project.siteName || 'project') + '-DRAFT';
+        if (used[base]) { used[base]++; base += '-' + used[base]; } else { used[base] = 1; }
+        entries.push({ name: base + '.pdf', data: await buildPdf(s) });
+        entries.push({ name: base + '.docx', data: await buildDocxBytes(s) });
+      }
+      const zip = await buildZip(entries);
+      downloadBlob(new Blob([zip], { type: 'application/zip' }), 'esaorbit-reports.zip');
+      toast('Batch ZIP downloaded — ' + list.length + ' project(s), PDF + DOCX each.');
+    } catch (e) {
+      toast('Could not build the batch ZIP: ' + (e && e.message ? e.message : 'unknown error'), true);
+    } finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
+  }
+
+  function proWire() {
+    if ($('proSaveProjectBtn')) $('proSaveProjectBtn').addEventListener('click', proSaveCurrentProject);
+    if ($('proProjectList')) $('proProjectList').addEventListener('click', e => {
+      const load = e.target.closest ? e.target.closest('[data-pro-load]') : null;
+      const del = e.target.closest ? e.target.closest('[data-pro-del]') : null;
+      if (load) proLoadProject(load.getAttribute('data-pro-load'));
+      else if (del) proDeleteProject(del.getAttribute('data-pro-del'));
+    });
+    if ($('proLogoBtn')) $('proLogoBtn').addEventListener('click', () => {
+      if (!isPro()) { gate('logo', 'Company logo is a Pro feature. Activate a license to use it.'); return; }
+      $('proLogoInput').click();
+    });
+    if ($('proLogoInput')) $('proLogoInput').addEventListener('change', e => { proLogoPicked(e.target.files && e.target.files[0]); e.target.value = ''; });
+    if ($('proLogoClearBtn')) $('proLogoClearBtn').addEventListener('click', () => {
+      if (!isPro()) { gate('logo', 'Company logo is a Pro feature. Activate a license to use it.'); return; }
+      const b = readBrand(); b.logo = ''; writeBrand(b); proRenderBrand(); toast('Logo removed.');
+    });
+    if ($('proDocxBtn')) $('proDocxBtn').addEventListener('click', proDownloadDocx);
+    if ($('proBatchZipBtn')) $('proBatchZipBtn').addEventListener('click', proDownloadBatchZip);
+    window.__toast = function (msg) { toast(msg); };
+    if (window.EsaPro) window.EsaPro.onChange(function () { proRefreshProjects(); proRenderBrand(); });
   }
 
   /* ------------------------------------------------------------------ *
@@ -1353,6 +1723,7 @@
     drop.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files) handlePhotoFiles(e.dataTransfer.files); });
 
     $('download-pdf').addEventListener('click', downloadPdf);
+    proWire();
 
     window.EsaOrbit = {
       version: APP_VERSION,
@@ -1390,6 +1761,8 @@
       if (saved && saved.state) state = normalizeState(saved.state);
     } catch (e) { /* no stored draft */ }
     renderAll();
+    proRefreshProjects();
+    proRenderBrand();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

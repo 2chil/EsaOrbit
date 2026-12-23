@@ -12,15 +12,15 @@ EsaOrbit is a free, static web tool for Environmental Professionals, environment
 
 ## What it does
 
-- **11-step builder**: 1 Project & site · 2 User questionnaire (13 questions) · 3 Historical records review (18 sources) · 4 Site reconnaissance (22 items) · 5 Interviews · 6 Findings & opinions (REC / CREC / HREC / de minimis table) · 7 Conclusions & data gaps · 8 Non-scope considerations (14 items) · 9 Photos · 10 Review & export · 11 Pro (planned).
+- **11-step builder**: 1 Project & site · 2 User questionnaire (13 questions) · 3 Historical records review (18 sources) · 4 Site reconnaissance (22 items) · 5 Interviews · 6 Findings & opinions (REC / CREC / HREC / de minimis table) · 7 Conclusions & data gaps · 8 Non-scope considerations (14 items) · 9 Photos · 10 Review & export · 11 Pro tools.
 - **Photo appendix**: drag-and-drop or pick local images; resized in the browser (max 1600 px wide, JPEG), stored in IndexedDB, caption + date + direction (N/S/E/W and more); the PDF appendix places up to two photos per page with embedded images.
 - **Draft completeness checks**: 16 advisory checks (report date/purpose, client, site, parcel, EP qualifications, EP certification, site visit date, questionnaire, 6 core records, reconnaissance, interviews, findings, conclusions, data gaps, non-scope, photos).
 - **Exports**: Letter-size (612 × 792 pt) vector PDF built locally with pdf-lib — cover page, table of contents with page numbers, numbered sections, page footers, the full disclaimer on every page, no watermark; JSON save / restore (photos included); optional IndexedDB autosave.
-- **Pro (planned, not on sale yet)**: $29 one-time planned license — unlimited projects, custom company logo and cover, batch ZIP, DOCX export. No checkout or payment link exists.
+- **Pro ($19 one-time, lifetime license)**: unlimited saved projects in a local IndexedDB project library (free: 1), custom company logo on the report cover page, DOCX export (editable Word document) and batch ZIP export (PDF + DOCX per saved project). Sold on Gumroad at https://2chil.gumroad.com/l/esaorbit-pro; activated in the Pro section with “Already bought? Activate license” (Gumroad license API, key kept in localStorage).
 
 ## Privacy
 
-The page loads only its own static files (`index.html`, `assets/style.css`, `assets/app.js`, `assets/vendor/pdf-lib.min.js`, `assets/og-image.png`, `assets/favicon.svg`). There is no API, no upload endpoint, no analytics and no third-party font. Every page declares a Content-Security-Policy with `connect-src 'self'` and `script-src 'self'`. JSON backups and autosave stay on the device.
+The page loads only its own static files (`index.html`, `assets/style.css`, `assets/app.js`, `assets/vendor/pdf-lib.min.js`, `assets/og-image.png`, `assets/favicon.svg`). There is no API, no upload endpoint, no analytics and no third-party font. Every page declares a Content-Security-Policy with `connect-src 'self' https://api.gumroad.com` and `script-src 'self'`. The only external request is the optional Gumroad license-key check on Pro activation. JSON backups and autosave stay on the device.
 
 ## Files
 

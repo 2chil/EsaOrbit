@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.gumroad.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
 <title>About EsaOrbit — browser-local Phase I ESA report builder</title>
 <meta name="description" content="About EsaOrbit: a free, 100% browser-local DRAFT Phase I ESA report builder with questionnaire, records review, REC table, photo appendix and vector PDF." />
 <link rel="canonical" href="https://esaorbit.runlocaltools.com/about.html" />
@@ -84,13 +84,13 @@
     <p>EsaOrbit is independent and is not affiliated with, endorsed by, or sponsored by ASTM International. ASTM® is a registered trademark of ASTM International. The section headings and checklists are original wording organized around the ASTM E1527-21 framework; they do not reproduce the standard. 40 CFR Part 312 (All Appropriate Inquiries) is a public federal regulation, cited for reference (for example the EP definition in 40 CFR 312.10 and the certification language in 40 CFR 312.21(d)). Regulatory and standard requirements change — confirm the current text before relying on a statement in a report.</p>
 
     <h2>Privacy by design</h2>
-    <p>The page loads only its own files: HTML, the stylesheet, app.js, the bundled pdf-lib library and an icon. A Content-Security-Policy restricts scripts and connections to the same origin, so the tab cannot send your data to another host. There is no analytics, no advertising and no third-party font. See the <a href="privacy.html">privacy policy</a> for details, including how to check the Network tab yourself.</p>
+    <p>The page loads only its own files: HTML, the stylesheet, app.js, the bundled pdf-lib library and an icon. A Content-Security-Policy restricts scripts to this site and connections to this site plus Gumroad's license API (used only when you activate a Pro license), so the tab cannot send your data to another host. There is no analytics, no advertising and no third-party font. See the <a href="privacy.html">privacy policy</a> for details, including how to check the Network tab yourself.</p>
 
     <h2>Part of RunLocalTools</h2>
     <p>EsaOrbit is one of a family of free browser-local tools published at <a href="https://runlocaltools.com/">runlocaltools.com</a> — including SnipBG, TextOrbit, SignLane, Save Image As, GridToSheet, WaveOrbit, UpscaleNest and InvoOrbit.</p>
 
-    <h2>Pro tier ($29 one-time, planned)</h2>
-    <p>EsaOrbit Pro is planned as an optional one-time $29 license — <strong>not on sale yet</strong>. Planned extras: unlimited saved projects, a custom company logo and cover page, batch ZIP export and DOCX export. The free tool includes the full structured builder, all checklists, the findings table, the photo appendix, vector PDF export without a watermark and JSON save / restore.</p>
+    <h2>Pro tier ($19 one-time)</h2>
+    <p>EsaOrbit Pro is an optional one-time $19 lifetime license sold on Gumroad at <a href="https://2chil.gumroad.com/l/esaorbit-pro">2chil.gumroad.com/l/esaorbit-pro</a>: unlimited saved projects in a local project library (free: 1), a custom company logo on the report cover page, DOCX export, and a batch ZIP (PDF + DOCX per saved project). The free tool includes the full structured builder, all checklists, the findings table, the photo appendix, vector PDF export without a watermark and JSON save / restore.</p>
 
     <h2>Contact</h2>
     <p>Questions, correction reports or feature requests are welcome through the <a href="faq.html">FAQ page</a> and the RunLocalTools contact link.</p>
