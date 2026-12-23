@@ -1,11 +1,11 @@
 /* EsaOrbit — 100% browser-local DRAFT Phase I ESA report builder.
-   No network calls: all data stays in this browser tab / IndexedDB. */
+   All data stays in this browser tab / IndexedDB; no upload endpoint. Optional Google Analytics 4 only after consent. */
 (function () {
   'use strict';
 
   const DISCLAIMER = 'DRAFT Phase I ESA report builder — not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. Must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10.';
   const ASTM_NOTICE = 'Not affiliated with ASTM International. ASTM® is a registered trademark of ASTM International. Section headings and checklists are original wording organized around the ASTM E1527-21 framework and do not reproduce the standard. 40 CFR Part 312 (All Appropriate Inquiries) is a public federal regulation, cited for reference.';
-  const LOCAL_NOTE = '100% browser-local: nothing you type, drop or photograph is sent to any server. There is no account, no analytics and no cookie.';
+  const LOCAL_NOTE = '100% browser-local: nothing you type, drop or photograph is sent to any server. There is no account and no advertising; analytics only with your consent.';
   const APP_VERSION = 'esaorbit-v1';
 
   /* ------------------------------------------------------------------ *
@@ -1289,6 +1289,7 @@
     try {
       const bytes = await buildPdf();
       downloadBlob(new Blob([bytes], { type: 'application/pdf' }), 'esaorbit-phase1-esa-DRAFT.pdf');
+      track('pdf_export', { kind: 'esa_report', pro: isPro() });
       toast('DRAFT report PDF downloaded (built in your browser).');
     } catch (e) {
       toast('Could not build the PDF: ' + (e && e.message ? e.message : 'unknown error'), true);
@@ -1599,6 +1600,7 @@
       const bytes = await buildDocxBytes();
       const name = 'esaorbit-' + slug(state.project.siteName || state.project.address || 'project') + '-DRAFT.docx';
       downloadBlob(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), name);
+      track('pdf_export', { kind: 'docx', pro: true });
       toast('DOCX export downloaded (' + name + ').');
     } catch (e) {
       toast('Could not build the DOCX: ' + (e && e.message ? e.message : 'unknown error'), true);
@@ -1625,6 +1627,7 @@
       }
       const zip = await buildZip(entries);
       downloadBlob(new Blob([zip], { type: 'application/zip' }), 'esaorbit-reports.zip');
+      track('pdf_export', { kind: 'batch_zip', pro: true });
       toast('Batch ZIP downloaded — ' + list.length + ' project(s), PDF + DOCX each.');
     } catch (e) {
       toast('Could not build the batch ZIP: ' + (e && e.message ? e.message : 'unknown error'), true);

@@ -91,8 +91,8 @@ def png_size(data):
     return w, h
 
 
-PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html"]
-ASSETS = ["assets/style.css", "assets/app.js", "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg"]
+PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html", "phase-1-esa-report-template.html", "phase-1-esa-checklist.html", "rec-crec-hrec-difference.html", "free-phase-1-esa-report-builder.html"]
+ASSETS = ["assets/style.css", "assets/app.js", "assets/pro.js", "assets/consent.js", "assets/ga-init.js", "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg"]
 SISTERS = ["https://snipbg.runlocaltools.com/", "https://textorbit.runlocaltools.com/", "https://signlane.runlocaltools.com/",
            "https://saveimageas.runlocaltools.com/", "https://gridtosheet.runlocaltools.com/", "https://waveorbit.runlocaltools.com/",
            "https://upscalenest.runlocaltools.com/", "https://invoorbit.runlocaltools.com/",
@@ -150,7 +150,10 @@ def static_checks(base):
     root = ET.fromstring(smb.decode())
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("sitemap 4 URLs", locs == [CANONICAL, CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html"], locs)
+    check("sitemap 8 URLs", locs == [CANONICAL, CANONICAL + "phase-1-esa-report-template.html", CANONICAL + "phase-1-esa-checklist.html", CANONICAL + "rec-crec-hrec-difference.html", CANONICAL + "free-phase-1-esa-report-builder.html", CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html"], locs)
+    for slug in ["phase-1-esa-report-template.html", "phase-1-esa-checklist.html", "rec-crec-hrec-difference.html", "free-phase-1-esa-report-builder.html"]:
+        h = htmls[slug]
+        check("pSEO " + slug + ": canonical + JSON-LD FAQPage + single h1", ('<link rel="canonical" href="' + CANONICAL + slug + '"') in h and '"FAQPage"' in h and h.count("<h1") == 1, slug)
     st, rb = http_get(base + "/robots.txt")
     check("robots sitemap line", b"Sitemap: https://esaorbit.runlocaltools.com/sitemap.xml" in rb)
 
@@ -172,14 +175,17 @@ def static_checks(base):
         srcs = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', htmls[p])
         ext = [s for s in srcs if s.startswith("http") and "esaorbit.runlocaltools.com/" not in s]
         check("no third-party script/style/img on " + p, len(ext) == 0, ext)
-    for p in PAGES + ["assets/app.js", "assets/style.css"]:
-        body = htmls[p] if p in htmls else http_get(base + "/" + p)[1].decode("utf-8", "ignore")
-        check("no analytics tag in " + p, "googletagmanager" not in body and "google-analytics" not in body and "gtag(" not in body)
+    for p in PAGES:
+        check("GA4 init + consent loader on " + p, 'src="assets/ga-init.js"' in htmls[p] and 'src="assets/consent.js"' in htmls[p])
+    gajs = http_get(base + "/assets/ga-init.js")[1].decode("utf-8", "ignore")
+    cjs = http_get(base + "/assets/consent.js")[1].decode("utf-8", "ignore")
+    check("ga-init: GA4 id + consent default denied + rltTrack", "G-WH175JXRE1" in gajs and "gtag('consent', 'default'" in gajs and "analytics_storage: 'denied'" in gajs and "window.rltTrack" in gajs)
+    check("consent.js: banner + storage key + update", "cookie-banner" in cjs and "esaorbit_consent" in cjs and "consent', 'update'" in cjs and "data-cookie-settings" in cjs)
 
     # CSP
-    check("index CSP meta", 'http-equiv="Content-Security-Policy"' in idx and "connect-src 'self'" in idx and "script-src 'self'" in idx)
-    for p in ["about.html", "faq.html", "privacy.html"]:
-        check("CSP meta " + p, "connect-src 'self'" in htmls[p])
+    check("index CSP meta allows Gumroad + GA4", 'http-equiv="Content-Security-Policy"' in idx and "connect-src 'self' https://api.gumroad.com https://www.google-analytics.com" in idx and "script-src 'self' https://www.googletagmanager.com" in idx)
+    for p in ["about.html", "faq.html", "privacy.html"] + PAGES[5:]:
+        check("CSP meta " + p, "connect-src 'self'" in htmls[p] and "https://www.googletagmanager.com" in htmls[p])
 
     # Pro live 
     check("Pro live: Gumroad $19 + license modal", "https://2chil.gumroad.com/l/esaorbit-pro" in idx and "Buy EsaOrbit Pro — $19" in idx and 'id="proModal"' in idx and "Already bought? Activate license" in idx and "not on sale" not in idx and "Planned" not in idx)
@@ -191,7 +197,7 @@ def static_checks(base):
         check("ASTM non-affiliation on " + p, "not affiliated with" in htmls[p].lower() and "ASTM" in htmls[p])
     check("40 CFR 312.10 cited on index", "40 CFR 312.10" in idx)
     check("40 CFR 312.21(d) cited on index", "40 CFR 312.21(d)" in idx)
-    check("local-only value on index", "0 server uploads" in idx and "0 external tracking" in idx)
+    check("local-only value on index", "0 server uploads" in idx and "Analytics only after consent" in idx)
 
 
 def make_test_photos():
@@ -319,6 +325,12 @@ async def main():
 
         async def on_route(route):
             r = route.request
+            if "googletagmanager.com" in r.url or "google-analytics.com" in r.url or "analytics.google.com" in r.url:
+                if "googletagmanager.com" in r.url:
+                    await route.fulfill(status=200, content_type="application/javascript", body="/* GA stub */")
+                else:
+                    await route.fulfill(status=204, body="")
+                return
             reqs.append({"url": r.url, "method": r.method, "post": r.post_data})
             await route.continue_()
 
@@ -338,7 +350,7 @@ async def main():
         check("document.cookie empty", (await page.evaluate("document.cookie")) == "")
         csp = await page.evaluate("document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]').content")
         check("CSP in DOM has connect-src 'self' and script-src 'self'", "connect-src 'self'" in csp and "script-src 'self'" in csp, csp)
-        check("no external script tags in DOM", await page.evaluate("document.querySelectorAll('script[src]').length") == 3 and await page.evaluate("Array.from(document.querySelectorAll('script[src]')).every(s => s.src.startsWith(location.origin))"))
+        check("script tags in DOM: 5 same-origin (incl. pdf-lib) + gtag loader", await page.evaluate("document.querySelectorAll('script[src]').length") == 6 and await page.evaluate("Array.from(document.querySelectorAll('script[src]')).every(s => s.src.startsWith(location.origin) || s.src.startsWith('https://www.googletagmanager.com/'))"))
         check("initial requests all local GET", all(r["url"].startswith(base) and r["method"] == "GET" and r["post"] is None for r in reqs), reqs[:3])
 
         # ---------- sample ----------
@@ -513,6 +525,12 @@ async def main():
         mpage.on("pageerror", lambda e: merrs.append(str(e)))
 
         async def mroute(route):
+            if "googletagmanager.com" in route.request.url or "google-analytics.com" in route.request.url or "analytics.google.com" in route.request.url:
+                if "googletagmanager.com" in route.request.url:
+                    await route.fulfill(status=200, content_type="application/javascript", body="/* GA stub */")
+                else:
+                    await route.fulfill(status=204, body="")
+                return
             mreqs.append(route.request.url)
             await route.continue_()
 

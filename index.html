@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.gumroad.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google-analytics.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://api.gumroad.com https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'none'" />
+<script src="assets/ga-init.js"></script>
 <title>EsaOrbit — Phase I ESA Report Builder, 100% Browser-Local</title>
 <meta name="description" content="Build a DRAFT Phase I ESA report in your browser: questionnaire, records review, REC table, photo appendix, vector PDF. No upload. Not affiliated with ASTM." />
 <link rel="canonical" href="https://esaorbit.runlocaltools.com/" />
@@ -20,7 +21,7 @@
 <meta property="og:image:alt" content="EsaOrbit — browser-local Phase I ESA report builder" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="EsaOrbit — Phase I ESA Report Builder, 100% Browser-Local" />
-<meta name="twitter:description" content="Structured ASTM E1527-21-style Phase I ESA report builder with photo appendix and vector PDF — in your browser, no upload, no tracking." />
+<meta name="twitter:description" content="Structured ASTM E1527-21-style Phase I ESA report builder with photo appendix and vector PDF — in your browser, no upload, optional analytics only after consent." />
 <meta name="twitter:image" content="https://esaorbit.runlocaltools.com/assets/og-image.png" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/style.css" />
@@ -33,7 +34,7 @@
       "@id": "https://esaorbit.runlocaltools.com/#website",
       "name": "EsaOrbit",
       "url": "https://esaorbit.runlocaltools.com/",
-      "description": "Free in-browser DRAFT Phase I ESA report builder — nothing is uploaded and nothing is tracked."
+      "description": "Free in-browser DRAFT Phase I ESA report builder — nothing is uploaded; optional Google Analytics 4 only after you accept."
     },
     {
       "@type": "WebApplication",
@@ -59,7 +60,7 @@
         "Draft completeness checks and Letter-size vector PDF export with table of contents and page numbers (pdf-lib)",
         "Local JSON save and restore with optional browser autosave",
         "Pro ($19 one-time): unlimited saved projects in a local project library, company logo on the report cover, DOCX export and batch ZIP export",
-        "100% browser-local processing: no upload, no account, no tracking"
+        "100% browser-local processing: no upload, no account; optional Google Analytics 4 only after consent"
       ]
     },
     {
@@ -74,7 +75,7 @@
         {
           "@type": "Question",
           "name": "Does EsaOrbit upload my site data, client information or photos?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs inside your browser tab: the page loads only its own files, there is no analytics or third-party script, and the Content-Security-Policy allows connections to this site plus Gumroad's license API, used only when you activate a Pro license. Your data, photos and JSON backups stay on this device." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs inside your browser tab: the page loads its own files plus, only after you press Accept, Google Analytics 4 for anonymous page views and button clicks (analytics storage is denied by default). The Content-Security-Policy allows connections to this site, Gumroad's license API (used only when you activate a Pro license) and the consented Google Analytics 4 endpoints. Your data, photos and JSON backups stay on this device." }
         },
         {
           "@type": "Question",
@@ -135,12 +136,12 @@
 
 <main id="top">
   <section class="hero container">
-    <div class="eyebrow"><span class="dot"></span> 100% browser-local · no upload · no external tracking</div>
+    <div class="eyebrow"><span class="dot"></span> 100% browser-local · no upload · analytics only after consent</div>
     <h1>Phase I ESA report building <span class="grad">without uploading the deal.</span></h1>
     <p class="lead">Environmental Professionals assemble Phase I ESA reports from questionnaires, records-review logs, reconnaissance notes, interviews, findings and site photos. EsaOrbit builds that structured DRAFT report — with a REC / CREC / HREC table, a photo appendix and a Letter-size vector PDF — entirely in your browser, so confidential transaction material never leaves your machine.</p>
     <div class="trust-row">
       <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> 0 server uploads</span>
-      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> 0 external tracking</span>
+      <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Analytics only after consent</span>
       <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Structured REC / CREC / HREC table</span>
       <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg> Photo appendix · vector PDF · JSON backup</span>
     </div>
@@ -533,7 +534,7 @@
       </div>
       <div class="step">
         <h3>Always · 100% local</h3>
-        <p>No account, no server upload, no analytics, no cookies. Save or restore the whole project as a local JSON file; optional autosave stays in IndexedDB in this browser.</p>
+        <p>No account, no server upload, no advertising and no cookie of its own. Save or restore the whole project as a local JSON file; optional autosave stays in IndexedDB in this browser. With your consent, Google Analytics 4 counts page visits and anonymous button clicks (denied by default).</p>
       </div>
     </div>
   </section>
@@ -577,7 +578,7 @@
     <h2>Frequently asked questions</h2>
     <div class="faq-list">
       <details open><summary>Is EsaOrbit environmental engineering advice or an ASTM compliance certification?</summary><p>No. EsaOrbit is a DRAFT Phase I ESA report builder — not environmental engineering advice, legal opinion, or ASTM E1527-21 compliance certification. The report must be reviewed and signed by a qualified Environmental Professional (EP) as defined in 40 CFR 312.10.</p></details>
-      <details><summary>Does EsaOrbit upload my site data, client information or photos?</summary><p>No. Everything runs inside your browser tab: the page loads only its own files, there is no analytics or third-party script, and the Content-Security-Policy allows connections to this site plus Gumroad's license API, used only when you activate a Pro license. Your data, photos and JSON backups stay on this device.</p></details>
+      <details><summary>Does EsaOrbit upload my site data, client information or photos?</summary><p>No. Everything runs inside your browser tab: the page loads its own files plus, only after you press Accept, Google Analytics 4 for anonymous page views and button clicks (analytics storage is denied by default). The Content-Security-Policy allows connections to this site, Gumroad's license API (used only when you activate a Pro license) and the consented Google Analytics 4 endpoints. Your data, photos and JSON backups stay on this device.</p></details>
       <details><summary>Is EsaOrbit affiliated with or endorsed by ASTM International?</summary><p>No. ASTM® is a registered trademark of ASTM International. EsaOrbit is independent; its section layout and checklists are original wording organized around the ASTM E1527-21 framework and do not reproduce the standard. 40 CFR Part 312 (All Appropriate Inquiries) is a public federal regulation cited for reference.</p></details>
       <details><summary>What sections does the report include?</summary><p>Executive summary, project and site overview, user questionnaire, historical records review, site reconnaissance, interviews, findings and opinions (REC / CREC / HREC / de minimis), conclusions and data gaps, non-scope considerations, EP certification and signatures, and Appendix A site photographs.</p></details>
       <details><summary>What is a REC, CREC, HREC or de minimis condition?</summary><p>They are findings categories used in Phase I ESA reporting. A recognized environmental condition (REC) is an indication of a hazardous substance or petroleum product release or likely release. A controlled REC (CREC) is a REC with a land-use restriction or engineered control. A historical REC (HREC) is a past release that has been addressed to regulatory standards. A de minimis condition is a minor condition that does not rise to a REC. Final classification is the Environmental Professional's judgment.</p></details>
@@ -586,6 +587,16 @@
       <details><summary>Is there a Pro plan?</summary><p>Yes. EsaOrbit Pro is an optional one-time $19 lifetime license: unlimited saved projects in a local project library (free: 1 saved project), a custom company logo on the report cover page, DOCX export, and a batch ZIP (PDF + DOCX for every saved project). The free tool stays free. Buy it on Gumroad at <a href="https://2chil.gumroad.com/l/esaorbit-pro" target="_blank" rel="noopener">2chil.gumroad.com/l/esaorbit-pro</a>; open the Pro section and click “Already bought? Activate license”.</p></details>
     </div>
     <p class="small muted" style="margin-top:14px">More questions? See the <a href="faq.html">full FAQ</a>, <a href="about.html">about EsaOrbit</a> or the <a href="privacy.html">privacy policy</a>.</p>
+  </section>
+  <!-- ============ GUIDES ============ -->
+  <section class="section container-narrow" id="guides">
+    <h2>Phase I ESA guides</h2>
+    <ul>
+      <li><strong><a href="phase-1-esa-report-template.html">Phase I ESA report template</a></strong> — the sections a DRAFT report should cover, from project overview to the photo appendix.</li>
+      <li><strong><a href="phase-1-esa-checklist.html">Phase I ESA checklist</a></strong> — questionnaire, records review, site reconnaissance, interviews and completeness checks.</li>
+      <li><strong><a href="rec-crec-hrec-difference.html">REC vs CREC vs HREC vs de minimis</a></strong> — what the four findings categories mean and how to record each.</li>
+      <li><strong><a href="free-phase-1-esa-report-builder.html">Free Phase I ESA report builder</a></strong> — what the free tool includes, what Pro adds and how the local workflow works.</li>
+    </ul>
   </section>
 </main>
 
@@ -659,5 +670,6 @@
 <script src="assets/vendor/pdf-lib.min.js"></script>
 <script src="assets/pro.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>
