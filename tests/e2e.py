@@ -91,7 +91,7 @@ def png_size(data):
     return w, h
 
 
-PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html", "phase-1-esa-report-template.html", "phase-1-esa-checklist.html", "rec-crec-hrec-difference.html", "free-phase-1-esa-report-builder.html"]
+PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html", "phase-1-esa-report-template.html", "phase-1-esa-checklist.html", "rec-crec-hrec-difference.html", "free-phase-1-esa-report-builder.html", "barrow-alternative.html"]
 ASSETS = ["assets/style.css", "assets/app.js", "assets/pro.js", "assets/consent.js", "assets/ga-init.js", "assets/vendor/pdf-lib.min.js", "assets/og-image.png", "assets/favicon.svg"]
 SISTERS = ["https://snipbg.runlocaltools.com/", "https://textorbit.runlocaltools.com/", "https://signlane.runlocaltools.com/",
            "https://saveimageas.runlocaltools.com/", "https://gridtosheet.runlocaltools.com/", "https://waveorbit.runlocaltools.com/",
@@ -150,8 +150,8 @@ def static_checks(base):
     root = ET.fromstring(smb.decode())
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("sitemap 8 URLs", locs == [CANONICAL, CANONICAL + "phase-1-esa-report-template.html", CANONICAL + "phase-1-esa-checklist.html", CANONICAL + "rec-crec-hrec-difference.html", CANONICAL + "free-phase-1-esa-report-builder.html", CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html"], locs)
-    for slug in ["phase-1-esa-report-template.html", "phase-1-esa-checklist.html", "rec-crec-hrec-difference.html", "free-phase-1-esa-report-builder.html"]:
+    check("sitemap 9 URLs", locs == [CANONICAL, CANONICAL + "phase-1-esa-report-template.html", CANONICAL + "phase-1-esa-checklist.html", CANONICAL + "rec-crec-hrec-difference.html", CANONICAL + "free-phase-1-esa-report-builder.html", CANONICAL + "barrow-alternative.html", CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html"], locs)
+    for slug in ["phase-1-esa-report-template.html", "phase-1-esa-checklist.html", "rec-crec-hrec-difference.html", "free-phase-1-esa-report-builder.html", "barrow-alternative.html"]:
         h = htmls[slug]
         check("pSEO " + slug + ": canonical + JSON-LD FAQPage + single h1", ('<link rel="canonical" href="' + CANONICAL + slug + '"') in h and '"FAQPage"' in h and h.count("<h1") == 1, slug)
     st, rb = http_get(base + "/robots.txt")

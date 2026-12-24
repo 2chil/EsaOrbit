@@ -27,7 +27,7 @@ The page loads its own static files (`index.html`, `assets/style.css`, `assets/a
 ```
 index.html                 landing + tool (11 tabs)
 about.html, faq.html, privacy.html, 404.html
-phase-1-esa-report-template.html, phase-1-esa-checklist.html, rec-crec-hrec-difference.html, free-phase-1-esa-report-builder.html
+phase-1-esa-report-template.html, phase-1-esa-checklist.html, rec-crec-hrec-difference.html, free-phase-1-esa-report-builder.html, barrow-alternative.html
 assets/app.js              UI, checklist definitions, PDF builder, JSON save/load, IndexedDB autosave
 assets/ga-init.js          Consent Mode v2 default + GA4 init (G-WH175JXRE1)
 assets/consent.js          cookie banner + footer Cookie settings
